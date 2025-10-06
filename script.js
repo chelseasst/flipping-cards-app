@@ -1,54 +1,38 @@
 import { quizzes } from './data/quizzes.js'
 
-class FlashCard {
-    constructor(question, answer) {
-        this.card = document.createElement('div');
-        this.card.className = 'card';
-
-        const front = document.createElement('div');
-        front.className = 'card-face front';
-
-        const frontP = document.createElement('p');
-        frontP.className = 'question';
-        frontP.textContent = question;
-
-        const back = document.createElement('div');
-        back.className = 'card-face back';
-
-        const backP = document.createElement('p');
-        backP.className = 'answer';
-        backP.textContent = answer;
-
-        front.appendChild(frontP);
-        back.appendChild(backP);
-
-        this.card.appendChild(front);
-        this.card.appendChild(back);
-
-        this.card.addEventListener('click', () => {
-            this.card.classList.toggle('flipped');
-        });
-    }
-    render() {
-        return this.card;
-    }
-}
 let currentIndex = 0;
-const container = document.querySelector('.card-container');
+let quizzesCopy = [];
+const card = document.querySelector('.card');
 const arrowLeft = document.querySelector('.arrow-left');
 const arrowRight = document.querySelector('.arrow-right');
+const refreshIcon = document.querySelector('.refresh');
+const questionEl = document.querySelector('.question');
+const answerEl = document.querySelector('.answer');
 
 document.addEventListener('DOMContentLoaded', () => {
-    shuffle(quizzes);
-    quizzes.push({ question: 'Finished🎉', answer: '🎉 Excellent work 🎉' })
-    renderCard(currentIndex);
-    arrowLeft.classList.add('hide');
+    restart();
 });
 
+card.addEventListener('click', () => {
+    card.classList.toggle('flipped');
+});
+
+refreshIcon.addEventListener('click', () => {
+    if (refreshIcon.classList.contains('hide')) return
+
+    refreshIcon.classList.add('hide');
+
+    setTimeout(() => {
+        refreshIcon.classList.remove('hide');
+    }, 2000);
+
+    restart();
+});
 arrowLeft.addEventListener('click', () => {
+    card.classList.remove('flipped');
     if (currentIndex > 0) {
         currentIndex--;
-        renderCard(currentIndex);
+        changeQuestion(currentIndex);
         arrowLeft.classList.remove('hide');
         arrowRight.classList.remove('hide');
     }
@@ -58,31 +42,34 @@ arrowLeft.addEventListener('click', () => {
 });
 
 arrowRight.addEventListener('click', () => {
-    if (currentIndex < quizzes.length - 1) {
+    card.classList.remove('flipped');
+    if (currentIndex < quizzesCopy.length - 1) {
         currentIndex++;
-        renderCard(currentIndex);
+        changeQuestion(currentIndex);
         arrowRight.classList.remove('hide');
         arrowLeft.classList.remove('hide');
     }
-    if (currentIndex >= quizzes.length - 1) {
+    if (currentIndex >= quizzesCopy.length - 1) {
         arrowRight.classList.add('hide');
     }
 });
-
-
-
-
-function renderCard(index) {
-    container.innerHTML = ''; // Clear previous card
-    const cardData = quizzes[index];
-    const card = new FlashCard(cardData.question, cardData.answer);
-    container.appendChild(card.render());
-}
-
-
 function shuffle(array) {
     for (let i = array.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
         [array[i], array[j]] = [array[j], array[i]];
     }
+}
+
+function changeQuestion(index) {
+    questionEl.textContent = quizzesCopy[index].question;
+    answerEl.textContent = quizzesCopy[index].answer;
+}
+
+
+function restart() {
+    quizzesCopy = [...quizzes];
+    shuffle(quizzesCopy);
+    quizzesCopy.push({ question: 'Finished🎉', answer: '🎉 Excellent work 🎉' })
+    changeQuestion(0);
+    arrowLeft.classList.add('hide');
 }

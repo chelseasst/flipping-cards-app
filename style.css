@@ -24,7 +24,7 @@ h1 span {
 nav {
     display: flex;
     justify-content: space-between;
-    align-items: baseline;
+    align-items: center;
 }
 
 #revise {
@@ -36,10 +36,7 @@ nav {
 }
 
 .refresh {
-    background: none;
-    border: none;
-    color: rgb(223, 232, 239);
-    font-size: 2rem;
+    width: 30px;
     cursor: pointer;
 }
 
@@ -169,8 +166,12 @@ h1:hover {
 }
 
 @media screen and (min-width: 1440px) {
+    h1 {
+        font-size: 2rem;
+    }
+
     .refresh {
-        font-size: 3rem;
+        width: 50px;
     }
 
     .card-face {
